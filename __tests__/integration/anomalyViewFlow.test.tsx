@@ -1,6 +1,8 @@
+/**
+ * @jest-environment jsdom
+ */
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { act } from 'react-dom/test-utils';
 import '@testing-library/jest-dom';
 import AnomalyCard from '@/components/AnomalyCard';
 import * as anomalyService from '@/services/anomalyService';
