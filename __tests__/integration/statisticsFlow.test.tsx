@@ -1,3 +1,6 @@
+/**
+ * @jest-environment jsdom
+ */
 import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
@@ -55,6 +58,10 @@ describe('Statistics Panel Integration Flow', () => {
       // Verificar las acciones recomendadas
       expect(screen.getByText('Recommended Actions')).toBeInTheDocument();
     });
+
+    // The demo data has the same figures, so check that the API data is shown
+    expect(screen.getByText('Cloud Storage')).toBeInTheDocument();
+    expect(screen.queryByText(/Showing demo statistics/)).not.toBeInTheDocument();
   });
 
   it('should handle loading state', async () => {
@@ -77,7 +84,7 @@ describe('Statistics Panel Integration Flow', () => {
     }, { timeout: 1000 });
   });
 
-  it('should handle error state', async () => {
+  it('should show demo statistics when the API fails', async () => {
     // Configurar el mock para simular un error
     (anomalyService.getStatistics as jest.Mock).mockRejectedValue(new Error('Failed to fetch statistics'));
     
@@ -85,8 +92,10 @@ describe('Statistics Panel Integration Flow', () => {
     
     // Esperar a que se procese el error
     await waitFor(() => {
-      expect(screen.getByText('Failed to load statistics. Please try again later.')).toBeInTheDocument();
+      expect(screen.getByText('Showing demo statistics. API connection unavailable.')).toBeInTheDocument();
     });
+    expect(screen.getByText('Demo')).toBeInTheDocument(); // Storage type of the demo data
+    expect(screen.queryByText('Cloud Storage')).not.toBeInTheDocument();
   });
 
   it('should render basic statistics view when userMode is false', async () => {
