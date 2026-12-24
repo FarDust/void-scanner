@@ -20,7 +20,7 @@ Void Scanner is a modern web application designed to help astronomers and resear
 
 ### Prerequisites
 
-- Node.js (v18.0.0 or higher)
+- Node.js (v20.9.0 or higher)
 - npm or yarn
 - Backend service running (see [Backend Setup](#backend-setup))
 
