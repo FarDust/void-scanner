@@ -96,6 +96,20 @@ describe('Statistics Panel Integration Flow', () => {
     });
     expect(screen.getByText('Demo')).toBeInTheDocument(); // Storage type of the demo data
     expect(screen.queryByText('Cloud Storage')).not.toBeInTheDocument();
+
+    // Every figure of the demo data that the panel shows, next to its label
+    const demoFigures = [
+      ['Total Images', '2,500'],
+      ['Anomalies Detected', '150'],
+      ['Classified', '120'],
+      ['Avg. Anomaly Score', '12.450'],
+      ['User Agreement', '85%'],
+      ['Needs Review', '30'],
+      ['False Positives', '15'],
+    ];
+    for (const [label, figure] of demoFigures) {
+      expect(screen.getByText(label).nextElementSibling?.textContent).toBe(figure);
+    }
   });
 
   it('should render basic statistics view when userMode is false', async () => {
