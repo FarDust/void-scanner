@@ -74,8 +74,8 @@ describe('/api/anomalies API Route', () => {
     expect(res._getStatusCode()).toBe(200);
     expect(res._getJSONData()).toEqual(mockData);
     
-    // Verify that fetch was called with the correct URL and parameters
-    const expectedUrl = `${process.env.API_URL}/images/search?page=1&page_size=12&is_anomaly=true`;
+    // Verify the URL, including the default sort order the route adds
+    const expectedUrl = `${process.env.API_URL}/images/search?page=1&page_size=12&sort_by=processed_at&sort_order=desc&is_anomaly=true`;
     expect(global.fetch).toHaveBeenCalledWith(
       expectedUrl,
       expect.objectContaining({
@@ -85,5 +85,30 @@ describe('/api/anomalies API Route', () => {
         })
       })
     );
+  });
+
+  it('should forward the sort order and filters from the request', async () => {
+    const query = {
+      page: '2',
+      page_size: '5',
+      sort_by: 'anomaly_score',
+      sort_order: 'asc',
+      is_anomaly: 'false',
+      min_score: '1.5',
+      is_classified: 'true'
+    };
+    const { req, res } = createMocks({ method: 'GET', query });
+
+    const fetchMock = jest.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ results: [] }),
+    });
+    global.fetch = fetchMock;
+
+    await handler(req, res);
+
+    expect(res._getStatusCode()).toBe(200);
+    const [url] = fetchMock.mock.calls[0];
+    expect(Object.fromEntries(new URLSearchParams(url.split('?')[1]))).toEqual(query);
   });
 });
